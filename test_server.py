@@ -30,6 +30,11 @@ def test_limit_is_respected():
     assert len(nearest_stops(STOPS, 3.10, 101.70, limit=2)) == 2
 
 
+def test_result_includes_stop_coordinates():
+    [stop] = nearest_stops(STOPS, 3.11, 101.70, limit=1)
+    assert (stop["stop_id"], stop["lat"], stop["lon"]) == ("near", 3.11, 101.70)
+
+
 def test_trip_start_uses_malaysian_time():
     assert trip_start("20261226", "08:00:00") == 1798243200  # midnight UTC
 

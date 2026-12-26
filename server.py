@@ -116,6 +116,8 @@ def nearest_stops(stops: list[dict], lat: float, lon: float, limit: int) -> list
             "stop_id": stop["stop_id"],
             "name": stop["stop_name"],
             "description": stop["stop_desc"],
+            "lat": float(stop["stop_lat"]),
+            "lon": float(stop["stop_lon"]),
             "distance_m": round(
                 distance_m(lat, lon, float(stop["stop_lat"]), float(stop["stop_lon"]))
             ),
