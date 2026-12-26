@@ -73,9 +73,13 @@ def load_table(name: str) -> list[dict]:
 
 
 def load_live_buses() -> list[dict]:
-    """Download the live feed and turn each bus into a plain dictionary."""
+    return parse_live_buses(cached_download(LIVE_URL, LIVE_CACHE_SECONDS))
+
+
+def parse_live_buses(content: bytes) -> list[dict]:
+    """Turn each bus in a live feed into a plain dictionary."""
     feed = gtfs_realtime_pb2.FeedMessage()
-    feed.ParseFromString(cached_download(LIVE_URL, LIVE_CACHE_SECONDS))
+    feed.ParseFromString(content)
     return [
         {
             "bus": e.vehicle.vehicle.id,

@@ -59,19 +59,24 @@ afternoon, 26 December 2026), comparing each estimate with when the bus passed t
 
 | Bus really arrived in | Typical (median) error | Within 2 minutes |
 | --- | --- | --- |
-| 0-3 min | 0.6 min | 93% |
-| 3-6 min | 1.3 min | 71% |
-| 6-10 min | 2.2 min | 45% |
+| 0-3 min | 0.5 min | 95% |
+| 3-6 min | 1.5 min | 74% |
+| 6-10 min | 2.3 min | 45% |
 
-About 2% of these passes had no estimate. Weekday rush hour and waits over
-14 minutes have not been checked.
+In 10% of checks the bus was coming but had no estimate, mostly because it was
+untracked. Weekday rush hour and waits over 10 minutes have not been checked.
+
+To measure it yourself (takes 13 minutes, best in the daytime when buses are running):
+
+```powershell
+.\.venv\Scripts\python measure_accuracy.py record
+```
 
 ## Limitations
 
 - Arrivals assume timetable pace, so traffic jams make them too optimistic.
 - Storm warnings cover whole districts, not single stops, and sea warnings are skipped.
 - Only buses already on a trip are seen, not ones yet to depart.
-
 - Covers the `rapid-bus-kl` feed only: no MRT feeder buses or trains yet.
 - Distances are straight lines, not walking distance.
 
