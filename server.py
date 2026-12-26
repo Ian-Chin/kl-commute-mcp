@@ -13,6 +13,7 @@ from google.transit import gtfs_realtime_pb2
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
+from advice import leave_advice
 from arrivals import estimate_arrivals, group_trips
 from geo import distance_m
 from weather import klang_valley_warnings
@@ -198,6 +199,45 @@ def storm_warning() -> dict:
     return {
         "checked_at": now.isoformat(timespec="seconds"),
         "warnings": klang_valley_warnings(warnings, now),
+    }
+
+
+@mcp.tool()
+def should_i_leave_now(
+    stop_id: str, walk_minutes: float, route: str | None = None
+) -> dict:
+    """Whether to leave for a bus stop now or wait, with storm warnings.
+
+    Get stop_id from find_stops, and ask the user how long they take to walk there.
+    Set route (e.g. '300') if only one route is useful; otherwise any bus counts, so
+    check that the chosen route goes where the user wants.
+
+    'no_catchable_live_bus' means no live bus could be matched, not that none is
+    coming. The decision is about the bus only: mention a storm warning if its
+    'areas' cover the stop. 'storm_warnings' is null if the weather check failed.
+    """
+    if not 0 <= walk_minutes < float("inf"):
+        raise ToolError("walk_minutes must be 0 or more.")
+
+    stop = next_buses(stop_id, limit=100)
+    arrivals = stop["arrivals"]
+    if route is not None:
+        if route not in stop["routes_serving_stop"]:
+            served = ", ".join(stop["routes_serving_stop"])
+            raise ToolError(f"Route {route} does not serve this stop. It has: {served}.")
+        arrivals = [bus for bus in arrivals if bus["route"] == route]
+
+    # A weather outage should not hide the bus answer.
+    try:
+        storms = storm_warning()["warnings"]
+    except ToolError:
+        storms = None
+
+    return {
+        "stop": stop["stop"],
+        **leave_advice(arrivals, walk_minutes),
+        "untracked_buses": stop["untracked_buses"],
+        "storm_warnings": storms,
     }
 
 

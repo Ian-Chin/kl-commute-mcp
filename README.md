@@ -11,8 +11,7 @@ storm warnings, using Malaysia's open data API directly.
 | `live_buses(route_id)` | Live GPS positions of buses on one route |
 | `next_buses(stop_id, limit)` | Estimated arrivals at one stop, soonest first |
 | `storm_warning()` | MET Malaysia warnings for KL, Selangor and Putrajaya |
-
-Planned: `should_i_leave_now`.
+| `should_i_leave_now(stop_id, walk_minutes, route)` | Leave now or wait, combining buses and warnings |
 
 ## Setup (Windows, Python 3.10+)
 
@@ -45,6 +44,9 @@ The live feed has GPS positions but no arrival times, so `next_buses` works them
 A bus is reported as untracked instead of guessed at when its trip is missing from
 the timetable, its GPS is over 5 minutes old, it is over 1 km from its route, or
 its direction is unclear because its departure time is out of date.
+
+`should_i_leave_now` picks the first bus you can still reach and aims to get you to
+the stop 2 minutes early, to allow for errors in the estimate.
 
 ### Accuracy
 
