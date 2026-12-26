@@ -82,4 +82,6 @@ To measure it yourself (takes 13 minutes, best in the daytime when buses are run
 - Covers the `rapid-bus-kl` feed only: no MRT feeder buses or trains yet.
 - Distances are straight lines, not walking distance.
 
-Data: [data.gov.my](https://developer.data.gov.my/).
+## Licence
+
+Code: [MIT](LICENSE). Data: [data.gov.my](https://developer.data.gov.my/).
