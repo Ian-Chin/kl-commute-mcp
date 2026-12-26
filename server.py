@@ -1,8 +1,8 @@
-"""KL commute MCP server: Rapid KL bus data from Malaysia's open data API."""
+"""KL commute MCP server: Rapid KL buses and storm warnings from data.gov.my."""
 
 import csv
 import io
-import math
+import json
 import time
 import zipfile
 from datetime import datetime, timedelta, timezone
@@ -15,17 +15,20 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from arrivals import estimate_arrivals, group_trips
 from geo import distance_m
+from weather import klang_valley_warnings
 
 mcp = MCPServer("kl-commute")
 
 API = "https://api.data.gov.my"
 LIVE_URL = f"{API}/gtfs-realtime/vehicle-position/prasarana?category=rapid-bus-kl"
+WARNING_URL = f"{API}/weather/warning/?limit=100"
 STATIC_URL = f"{API}/gtfs-static/prasarana?category=rapid-bus-kl"
 
 STATIC_FILE = Path(__file__).parent / "data" / "rapid-bus-kl.zip"
 ONE_DAY = 24 * 60 * 60
 LIVE_CACHE_SECONDS = 30
-_live_feed = (-math.inf, b"")  # (when it was fetched, content)
+WARNING_CACHE_SECONDS = 5 * 60
+_cache = {}  # url -> (when it was fetched, content)
 MALAYSIA_TIME = timezone(timedelta(hours=8))
 
 
@@ -43,13 +46,14 @@ def download(url: str) -> bytes:
     return response.content
 
 
-def download_live_feed() -> bytes:
-    """Reuse the last live feed for 30 seconds, because the API limits requests."""
-    global _live_feed
-    fetched_at, content = _live_feed
-    if time.monotonic() - fetched_at > LIVE_CACHE_SECONDS:
-        content = download(LIVE_URL)
-        _live_feed = (time.monotonic(), content)
+def cached_download(url: str, max_age: float) -> bytes:
+    """Reuse a recent download, because the API limits requests."""
+    if url in _cache:
+        fetched_at, content = _cache[url]
+        if time.monotonic() - fetched_at <= max_age:
+            return content
+    content = download(url)
+    _cache[url] = (time.monotonic(), content)
     return content
 
 
@@ -70,7 +74,7 @@ def load_table(name: str) -> list[dict]:
 def load_live_buses() -> list[dict]:
     """Download the live feed and turn each bus into a plain dictionary."""
     feed = gtfs_realtime_pb2.FeedMessage()
-    feed.ParseFromString(download_live_feed())
+    feed.ParseFromString(cached_download(LIVE_URL, LIVE_CACHE_SECONDS))
     return [
         {
             "bus": e.vehicle.vehicle.id,
@@ -176,6 +180,24 @@ def next_buses(stop_id: str, limit: int = 5) -> dict:
             for arrival in arrivals[:limit]
         ],
         "untracked_buses": untracked,
+    }
+
+
+@mcp.tool()
+def storm_warning() -> dict:
+    """Current and upcoming MET Malaysia weather warnings for the Klang Valley.
+
+    Covers Kuala Lumpur, Selangor and Putrajaya on land; sea warnings are left out.
+    Check 'areas' before saying a place is affected: a warning may cover only the
+    Selangor districts named in brackets, and not Kuala Lumpur.
+    An empty 'warnings' list means no official warning, not that it will stay dry.
+    Times are Malaysian time.
+    """
+    warnings = json.loads(cached_download(WARNING_URL, WARNING_CACHE_SECONDS))
+    now = datetime.now(MALAYSIA_TIME).replace(tzinfo=None)
+    return {
+        "checked_at": now.isoformat(timespec="seconds"),
+        "warnings": klang_valley_warnings(warnings, now),
     }
 
 

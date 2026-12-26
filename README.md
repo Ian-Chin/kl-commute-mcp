@@ -1,7 +1,7 @@
 # KL Commute MCP
 
-An MCP server that lets Claude answer questions about Rapid KL buses, using
-Malaysia's open data API directly.
+An MCP server that lets Claude answer questions about Rapid KL buses and
+storm warnings, using Malaysia's open data API directly.
 
 ## Tools
 
@@ -10,8 +10,9 @@ Malaysia's open data API directly.
 | `find_stops(lat, lon, limit)` | Nearest bus stops, closest first |
 | `live_buses(route_id)` | Live GPS positions of buses on one route |
 | `next_buses(stop_id, limit)` | Estimated arrivals at one stop, soonest first |
+| `storm_warning()` | MET Malaysia warnings for KL, Selangor and Putrajaya |
 
-Planned: `storm_warning`, `should_i_leave_now`.
+Planned: `should_i_leave_now`.
 
 ## Setup (Windows, Python 3.10+)
 
@@ -62,6 +63,7 @@ About 2% of these passes had no estimate. Weekday rush hour and waits over
 ## Limitations
 
 - Arrivals assume timetable pace, so traffic jams make them too optimistic.
+- Storm warnings cover whole districts, not single stops, and sea warnings are skipped.
 - Only buses already on a trip are seen, not ones yet to depart.
 
 - Covers the `rapid-bus-kl` feed only: no MRT feeder buses or trains yet.

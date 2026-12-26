@@ -43,12 +43,15 @@ def test_trip_start_missing():
     assert trip_start("", "") is None
 
 
-def test_live_feed_is_reused_within_30_seconds(monkeypatch):
+def test_download_is_reused_until_too_old(monkeypatch):
     calls = []
-    monkeypatch.setattr(server, "_live_feed", (float("-inf"), b""))
+    monkeypatch.setattr(server, "_cache", {})
     monkeypatch.setattr(server, "download", lambda url: calls.append(url) or b"feed")
-    assert server.download_live_feed() == server.download_live_feed() == b"feed"
-    assert len(calls) == 1
+    assert server.cached_download("a", 30) == server.cached_download("a", 30) == b"feed"
+    assert calls == ["a"]
+    server.cached_download("b", 30)
+    server.cached_download("a", -1)
+    assert calls == ["a", "b", "a"]
 
 
 def test_rate_limit_gives_a_readable_error(monkeypatch):
