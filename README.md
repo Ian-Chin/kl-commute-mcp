@@ -1,5 +1,7 @@
 # KL Commute MCP
 
+[![Tests](https://github.com/Ian-Chin/kl-commute-mcp/actions/workflows/tests.yml/badge.svg)](https://github.com/Ian-Chin/kl-commute-mcp/actions/workflows/tests.yml)
+
 ![Claude Code is asked whether to leave for the KL38 Coliseum bus stop. It checks live buses and answers: leave now for the 202, about 6 minutes away, with a storm warning for nearby areas](docs/demo.gif)
 
 *A real Claude Code session with live data, recorded on 26 December 2026.*
