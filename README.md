@@ -1,5 +1,9 @@
 # KL Commute MCP
 
+![Claude Code is asked whether to leave for the KL38 Coliseum bus stop. It checks live buses and answers: leave now for the 202, about 6 minutes away, with a storm warning for nearby areas](docs/demo.gif)
+
+*A real Claude Code session with live data, recorded on 26 December 2026.*
+
 An MCP server that lets Claude answer questions about Rapid KL buses and
 storm warnings, using Malaysia's open data API directly.
 
